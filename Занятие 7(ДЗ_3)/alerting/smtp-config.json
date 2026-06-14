@@ -1,0 +1,15 @@
+{
+  "email_accounts": [
+    {
+      "email_account_id": "mailhog",
+      "email": "alert@otus.local",
+      "host": "192.168.2.5",
+      "port": 1025,
+      "method": "none"
+    }
+  ],
+  "email_identity": {
+    "email_identity_id": "default",
+    "email_account_id": "mailhog"
+  }
+}

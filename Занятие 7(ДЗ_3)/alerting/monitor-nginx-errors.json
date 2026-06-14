@@ -1,0 +1,66 @@
+{
+  "name": "Nginx Errors Alert",
+  "type": "monitor",
+  "monitor_type": "query_level_monitor",
+  "enabled": true,
+  "schedule": {
+    "period": {
+      "interval": 1,
+      "unit": "MINUTES"
+    }
+  },
+  "inputs": [
+    {
+      "search": {
+        "indices": ["woocommerce-logs-*"],
+        "query": {
+          "size": 0,
+          "query": {
+            "bool": {
+              "must": [
+                { "term": { "service.keyword": "nginx" } },
+                {
+                  "regexp": {
+                    "message.keyword": "\" (4[0-9][0-9]|5[0-9][0-9]) .*\""
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "name": "Nginx 4xx or 5xx errors detected",
+      "severity": "high",
+      "condition": {
+        "script": {
+          "lang": "painless",
+          "source": "ctx.results[0].hits.total.value > 0"
+        }
+      },
+      "actions": [
+        {
+          "name": "Send Email Alert",
+          "destination_id": "mailhog-destination",
+          "message_template": {
+            "source": "Nginx returned {{ctx.results[0].hits.total.value}} error responses in the last minute!\n\nSample errors:\n{{#ctx.results[0].hits.hits}}  {{_source.message}}\n{{/ctx.results[0].hits.hits}}"
+          }
+        }
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "id": "mailhog-destination",
+      "name": "MailHog SMTP",
+      "type": "email",
+      "email": {
+        "email_account_id": "mailhog",
+        "recipients": ["admin@otus.local"]
+      }
+    }
+  ]
+}

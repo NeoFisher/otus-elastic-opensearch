@@ -1,0 +1,52 @@
+{
+  "name": "Cluster Health Alert",
+  "type": "monitor",
+  "monitor_type": "cluster_metrics_monitor",
+  "enabled": true,
+  "schedule": {
+    "period": {
+      "interval": 1,
+      "unit": "MINUTES"
+    }
+  },
+  "inputs": [
+    {
+      "uri": {
+        "api_type": "cluster_health",
+        "path": "_cluster/health"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "name": "Cluster Yellow or Red",
+      "severity": "critical",
+      "condition": {
+        "script": {
+          "lang": "painless",
+          "source": "ctx.results[0].status != 'green'"
+        }
+      },
+      "actions": [
+        {
+          "name": "Send Email Alert",
+          "destination_id": "mailhog-destination",
+          "message_template": {
+            "source": "Cluster is in {{ctx.results[0].status}} status!\n\nNodes: {{ctx.results[0].number_of_nodes}}\nData nodes: {{ctx.results[0].number_of_data_nodes}}\nActive shards: {{ctx.results[0].active_shards}}\nUnassigned shards: {{ctx.results[0].unassigned_shards}}\n\nTimestamp: {{ctx.periodStart}}"
+          }
+        }
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "id": "mailhog-destination",
+      "name": "MailHog SMTP",
+      "type": "email",
+      "email": {
+        "email_account_id": "mailhog",
+        "recipients": ["admin@otus.local"]
+      }
+    }
+  ]
+}

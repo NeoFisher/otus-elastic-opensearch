@@ -1,0 +1,504 @@
+{
+  "took": 15,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 5,
+      "relation": "eq"
+    },
+    "max_score": 2.0,
+    "hits": [
+      {
+        "_index": ".opendistro-alerting-config",
+        "_id": "NvJDx54BADxMc9u1pcKu",
+        "_version": 1,
+        "_seq_no": 0,
+        "_primary_term": 1,
+        "_score": 2.0,
+        "_source": {
+          "type": "monitor",
+          "schema_version": 0,
+          "name": "Nginx Errors Alert",
+          "monitor_type": "query_level_monitor",
+          "enabled": true,
+          "enabled_time": 1781459558919,
+          "schedule": {
+            "period": {
+              "interval": 1,
+              "unit": "MINUTES"
+            }
+          },
+          "inputs": [
+            {
+              "search": {
+                "indices": [
+                  "woocommerce-logs-*"
+                ],
+                "query": {
+                  "size": 0,
+                  "query": {
+                    "bool": {
+                      "must": [
+                        {
+                          "term": {
+                            "service.keyword": {
+                              "value": "nginx",
+                              "boost": 1.0
+                            }
+                          }
+                        },
+                        {
+                          "regexp": {
+                            "message.keyword": {
+                              "value": "\" (4[0-9][0-9]|5[0-9][0-9]) .*\"",
+                              "flags_value": 255,
+                              "max_determinized_states": 10000,
+                              "boost": 1.0
+                            }
+                          }
+                        }
+                      ],
+                      "adjust_pure_negative": true,
+                      "boost": 1.0
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "query_level_trigger": {
+                "id": "M_JDx54BADxMc9u1osIC",
+                "name": "Nginx 4xx or 5xx errors detected",
+                "severity": "high",
+                "condition": {
+                  "script": {
+                    "source": "ctx.results[0].hits.total.value > 0",
+                    "lang": "painless"
+                  }
+                },
+                "actions": [
+                  {
+                    "id": "NPJDx54BADxMc9u1osIH",
+                    "name": "Send Email Alert",
+                    "destination_id": "mailhog-destination",
+                    "message_template": {
+                      "source": "Nginx returned {{ctx.results[0].hits.total.value}} error responses in the last minute!\n\nSample errors:\n{{#ctx.results[0].hits.hits}}  {{_source.message}}\n{{/ctx.results[0].hits.hits}}",
+                      "lang": "mustache"
+                    },
+                    "throttle_enabled": false
+                  }
+                ]
+              }
+            }
+          ],
+          "last_update_time": 1781459558923,
+          "data_sources": {
+            "query_index": ".opensearch-alerting-queries",
+            "findings_index": ".opensearch-alerting-finding-history-write",
+            "findings_index_pattern": "<.opensearch-alerting-finding-history-{now/d}-1>",
+            "alerts_index": ".opendistro-alerting-alerts",
+            "alerts_history_index": ".opendistro-alerting-alert-history-write",
+            "alerts_history_index_pattern": "<.opendistro-alerting-alert-history-{now/d}-1>",
+            "comments_index": ".opensearch-alerting-comments-history-write",
+            "comments_index_pattern": "<.opensearch-alerting-comments-history-{now/d}-1>",
+            "query_index_mappings_by_type": {},
+            "findings_enabled": false
+          },
+          "delete_query_index_in_every_run": false,
+          "owner": "alerting"
+        }
+      },
+      {
+        "_index": ".opendistro-alerting-config",
+        "_id": "l_JEx54BADxMc9u1Z8Mq",
+        "_version": 1,
+        "_seq_no": 9,
+        "_primary_term": 1,
+        "_score": 2.0,
+        "_source": {
+          "type": "monitor",
+          "schema_version": 0,
+          "name": "Nginx Errors Alert",
+          "monitor_type": "query_level_monitor",
+          "enabled": true,
+          "enabled_time": 1781459608953,
+          "schedule": {
+            "period": {
+              "interval": 1,
+              "unit": "MINUTES"
+            }
+          },
+          "inputs": [
+            {
+              "search": {
+                "indices": [
+                  "woocommerce-logs-*"
+                ],
+                "query": {
+                  "size": 0,
+                  "query": {
+                    "bool": {
+                      "must": [
+                        {
+                          "term": {
+                            "service.keyword": {
+                              "value": "nginx",
+                              "boost": 1.0
+                            }
+                          }
+                        },
+                        {
+                          "regexp": {
+                            "message.keyword": {
+                              "value": "\" (4[0-9][0-9]|5[0-9][0-9]) .*\"",
+                              "flags_value": 255,
+                              "max_determinized_states": 10000,
+                              "boost": 1.0
+                            }
+                          }
+                        }
+                      ],
+                      "adjust_pure_negative": true,
+                      "boost": 1.0
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "query_level_trigger": {
+                "id": "kvJEx54BADxMc9u1ZcN5",
+                "name": "Nginx 4xx or 5xx errors detected",
+                "severity": "high",
+                "condition": {
+                  "script": {
+                    "source": "ctx.results[0].hits.total.value > 0",
+                    "lang": "painless"
+                  }
+                },
+                "actions": [
+                  {
+                    "id": "k_JEx54BADxMc9u1ZcN5",
+                    "name": "Send Email Alert",
+                    "destination_id": "mailhog-destination",
+                    "message_template": {
+                      "source": "Nginx returned {{ctx.results[0].hits.total.value}} error responses in the last minute!\n\nSample errors:\n{{#ctx.results[0].hits.hits}}  {{_source.message}}\n{{/ctx.results[0].hits.hits}}",
+                      "lang": "mustache"
+                    },
+                    "throttle_enabled": false
+                  }
+                ]
+              }
+            }
+          ],
+          "last_update_time": 1781459608953,
+          "data_sources": {
+            "query_index": ".opensearch-alerting-queries",
+            "findings_index": ".opensearch-alerting-finding-history-write",
+            "findings_index_pattern": "<.opensearch-alerting-finding-history-{now/d}-1>",
+            "alerts_index": ".opendistro-alerting-alerts",
+            "alerts_history_index": ".opendistro-alerting-alert-history-write",
+            "alerts_history_index_pattern": "<.opendistro-alerting-alert-history-{now/d}-1>",
+            "comments_index": ".opensearch-alerting-comments-history-write",
+            "comments_index_pattern": "<.opensearch-alerting-comments-history-{now/d}-1>",
+            "query_index_mappings_by_type": {},
+            "findings_enabled": false
+          },
+          "delete_query_index_in_every_run": false,
+          "owner": "alerting"
+        }
+      },
+      {
+        "_index": ".opendistro-alerting-config",
+        "_id": "PPJDx54BADxMc9u1psK2",
+        "_version": 1,
+        "_seq_no": 3,
+        "_primary_term": 1,
+        "_score": 2.0,
+        "_source": {
+          "type": "monitor",
+          "schema_version": 0,
+          "name": "MySQL Availability Alert",
+          "monitor_type": "query_level_monitor",
+          "enabled": true,
+          "enabled_time": 1781459560106,
+          "schedule": {
+            "period": {
+              "interval": 2,
+              "unit": "MINUTES"
+            }
+          },
+          "inputs": [
+            {
+              "search": {
+                "indices": [
+                  "woocommerce-logs-*"
+                ],
+                "query": {
+                  "size": 0,
+                  "query": {
+                    "bool": {
+                      "must": [
+                        {
+                          "term": {
+                            "service.keyword": {
+                              "value": "mysql",
+                              "boost": 1.0
+                            }
+                          }
+                        },
+                        {
+                          "range": {
+                            "@timestamp": {
+                              "from": "now-5m",
+                              "to": null,
+                              "include_lower": true,
+                              "include_upper": true,
+                              "boost": 1.0
+                            }
+                          }
+                        }
+                      ],
+                      "adjust_pure_negative": true,
+                      "boost": 1.0
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "query_level_trigger": {
+                "id": "N_JDx54BADxMc9u1psKq",
+                "name": "MySQL No Logs",
+                "severity": "critical",
+                "condition": {
+                  "script": {
+                    "source": "ctx.results[0].hits.total.value == 0",
+                    "lang": "painless"
+                  }
+                },
+                "actions": [
+                  {
+                    "id": "OPJDx54BADxMc9u1psKq",
+                    "name": "Send Email Alert",
+                    "destination_id": "mailhog-destination",
+                    "message_template": {
+                      "source": "WARNING: No MySQL logs received in the last 5 minutes!\n\nMySQL service may be down or unresponsive.\n\nLast check: {{ctx.periodStart}}",
+                      "lang": "mustache"
+                    },
+                    "throttle_enabled": false
+                  }
+                ]
+              }
+            }
+          ],
+          "last_update_time": 1781459560106,
+          "data_sources": {
+            "query_index": ".opensearch-alerting-queries",
+            "findings_index": ".opensearch-alerting-finding-history-write",
+            "findings_index_pattern": "<.opensearch-alerting-finding-history-{now/d}-1>",
+            "alerts_index": ".opendistro-alerting-alerts",
+            "alerts_history_index": ".opendistro-alerting-alert-history-write",
+            "alerts_history_index_pattern": "<.opendistro-alerting-alert-history-{now/d}-1>",
+            "comments_index": ".opensearch-alerting-comments-history-write",
+            "comments_index_pattern": "<.opensearch-alerting-comments-history-{now/d}-1>",
+            "query_index_mappings_by_type": {},
+            "findings_enabled": false
+          },
+          "delete_query_index_in_every_run": false,
+          "owner": "alerting"
+        }
+      },
+      {
+        "_index": ".opendistro-alerting-config",
+        "_id": "kfJEx54BADxMc9u1ZcM1",
+        "_version": 1,
+        "_seq_no": 6,
+        "_primary_term": 1,
+        "_score": 2.0,
+        "_source": {
+          "type": "monitor",
+          "schema_version": 0,
+          "name": "Cluster Health Alert",
+          "monitor_type": "cluster_metrics_monitor",
+          "enabled": true,
+          "enabled_time": 1781459608432,
+          "schedule": {
+            "period": {
+              "interval": 1,
+              "unit": "MINUTES"
+            }
+          },
+          "inputs": [
+            {
+              "uri": {
+                "api_type": "CLUSTER_HEALTH",
+                "path": "_cluster/health",
+                "path_params": "",
+                "url": "http://localhost:9200/_cluster/health",
+                "clusters": []
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "query_level_trigger": {
+                "id": "j_JEx54BADxMc9u1Y8Nw",
+                "name": "Cluster Yellow or Red",
+                "severity": "critical",
+                "condition": {
+                  "script": {
+                    "source": "ctx.results[0].status != 'green'",
+                    "lang": "painless"
+                  }
+                },
+                "actions": [
+                  {
+                    "id": "kPJEx54BADxMc9u1Y8Nw",
+                    "name": "Send Email Alert",
+                    "destination_id": "mailhog-destination",
+                    "message_template": {
+                      "source": "Cluster is in {{ctx.results[0].status}} status!\n\nNodes: {{ctx.results[0].number_of_nodes}}\nData nodes: {{ctx.results[0].number_of_data_nodes}}\nActive shards: {{ctx.results[0].active_shards}}\nUnassigned shards: {{ctx.results[0].unassigned_shards}}\n\nTimestamp: {{ctx.periodStart}}",
+                      "lang": "mustache"
+                    },
+                    "throttle_enabled": false
+                  }
+                ]
+              }
+            }
+          ],
+          "last_update_time": 1781459608432,
+          "data_sources": {
+            "query_index": ".opensearch-alerting-queries",
+            "findings_index": ".opensearch-alerting-finding-history-write",
+            "findings_index_pattern": "<.opensearch-alerting-finding-history-{now/d}-1>",
+            "alerts_index": ".opendistro-alerting-alerts",
+            "alerts_history_index": ".opendistro-alerting-alert-history-write",
+            "alerts_history_index_pattern": "<.opendistro-alerting-alert-history-{now/d}-1>",
+            "comments_index": ".opensearch-alerting-comments-history-write",
+            "comments_index_pattern": "<.opensearch-alerting-comments-history-{now/d}-1>",
+            "query_index_mappings_by_type": {},
+            "findings_enabled": false
+          },
+          "delete_query_index_in_every_run": false,
+          "owner": "alerting"
+        }
+      },
+      {
+        "_index": ".opendistro-alerting-config",
+        "_id": "mvJEx54BADxMc9u1Z8OK",
+        "_version": 1,
+        "_seq_no": 12,
+        "_primary_term": 1,
+        "_score": 2.0,
+        "_source": {
+          "type": "monitor",
+          "schema_version": 0,
+          "name": "MySQL Availability Alert",
+          "monitor_type": "query_level_monitor",
+          "enabled": true,
+          "enabled_time": 1781459609476,
+          "schedule": {
+            "period": {
+              "interval": 2,
+              "unit": "MINUTES"
+            }
+          },
+          "inputs": [
+            {
+              "search": {
+                "indices": [
+                  "woocommerce-logs-*"
+                ],
+                "query": {
+                  "size": 0,
+                  "query": {
+                    "bool": {
+                      "must": [
+                        {
+                          "term": {
+                            "service.keyword": {
+                              "value": "mysql",
+                              "boost": 1.0
+                            }
+                          }
+                        },
+                        {
+                          "range": {
+                            "@timestamp": {
+                              "from": "now-5m",
+                              "to": null,
+                              "include_lower": true,
+                              "include_upper": true,
+                              "boost": 1.0
+                            }
+                          }
+                        }
+                      ],
+                      "adjust_pure_negative": true,
+                      "boost": 1.0
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "triggers": [
+            {
+              "query_level_trigger": {
+                "id": "mPJEx54BADxMc9u1Z8OE",
+                "name": "MySQL No Logs",
+                "severity": "critical",
+                "condition": {
+                  "script": {
+                    "source": "ctx.results[0].hits.total.value == 0",
+                    "lang": "painless"
+                  }
+                },
+                "actions": [
+                  {
+                    "id": "mfJEx54BADxMc9u1Z8OE",
+                    "name": "Send Email Alert",
+                    "destination_id": "mailhog-destination",
+                    "message_template": {
+                      "source": "WARNING: No MySQL logs received in the last 5 minutes!\n\nMySQL service may be down or unresponsive.\n\nLast check: {{ctx.periodStart}}",
+                      "lang": "mustache"
+                    },
+                    "throttle_enabled": false
+                  }
+                ]
+              }
+            }
+          ],
+          "last_update_time": 1781459609476,
+          "data_sources": {
+            "query_index": ".opensearch-alerting-queries",
+            "findings_index": ".opensearch-alerting-finding-history-write",
+            "findings_index_pattern": "<.opensearch-alerting-finding-history-{now/d}-1>",
+            "alerts_index": ".opendistro-alerting-alerts",
+            "alerts_history_index": ".opendistro-alerting-alert-history-write",
+            "alerts_history_index_pattern": "<.opendistro-alerting-alert-history-{now/d}-1>",
+            "comments_index": ".opensearch-alerting-comments-history-write",
+            "comments_index_pattern": "<.opensearch-alerting-comments-history-{now/d}-1>",
+            "query_index_mappings_by_type": {},
+            "findings_enabled": false
+          },
+          "delete_query_index_in_every_run": false,
+          "owner": "alerting"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "name": "MySQL Availability Alert",
+  "type": "monitor",
+  "monitor_type": "query_level_monitor",
+  "enabled": true,
+  "schedule": {
+    "period": {
+      "interval": 2,
+      "unit": "MINUTES"
+    }
+  },
+  "inputs": [
+    {
+      "search": {
+        "indices": ["woocommerce-logs-*"],
+        "query": {
+          "size": 0,
+          "query": {
+            "bool": {
+              "must": [
+                { "term": { "service.keyword": "mysql" } },
+                { "range": { "@timestamp": { "gte": "now-5m" } } }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "name": "MySQL No Logs",
+      "severity": "critical",
+      "condition": {
+        "script": {
+          "lang": "painless",
+          "source": "ctx.results[0].hits.total.value == 0"
+        }
+      },
+      "actions": [
+        {
+          "name": "Send Email Alert",
+          "destination_id": "mailhog-destination",
+          "message_template": {
+            "source": "WARNING: No MySQL logs received in the last 5 minutes!\n\nMySQL service may be down or unresponsive.\n\nLast check: {{ctx.periodStart}}"
+          }
+        }
+      ]
+    }
+  ],
+  "destinations": [
+    {
+      "id": "mailhog-destination",
+      "name": "MailHog SMTP",
+      "type": "email",
+      "email": {
+        "email_account_id": "mailhog",
+        "recipients": ["admin@otus.local"]
+      }
+    }
+  ]
+}
