@@ -1,0 +1,135 @@
+networks:
+  opensearch-net:
+    driver: bridge
+
+volumes:
+  opensearch-node1-data:
+  opensearch-node2-data:
+  opensearch-node3-data:
+
+services:
+  opensearch-node1:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: opensearch-node1
+    networks:
+      - opensearch-net
+    environment:
+      - cluster.name=otus-cluster
+      - node.name=opensearch-node1
+      - node.roles=cluster_manager,data,ingest
+      - node.attr.temp=hot
+      - discovery.seed_hosts=opensearch-node1,opensearch-node2,opensearch-node3
+      - cluster.initial_cluster_manager_nodes=opensearch-node1
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin
+      - plugins.security.disabled=false
+      - path.logs=/usr/share/opensearch/logs
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch-node1-data:/usr/share/opensearch/data
+      - ./logs/node1:/usr/share/opensearch/logs
+    restart: unless-stopped
+
+  opensearch-node2:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: opensearch-node2
+    networks:
+      - opensearch-net
+    environment:
+      - cluster.name=otus-cluster
+      - node.name=opensearch-node2
+      - node.roles=data,ingest
+      - node.attr.temp=hot
+      - discovery.seed_hosts=opensearch-node1,opensearch-node2,opensearch-node3
+      - cluster.initial_cluster_manager_nodes=opensearch-node1
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin
+      - plugins.security.disabled=false
+      - path.logs=/usr/share/opensearch/logs
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-node2-data:/usr/share/opensearch/data
+      - ./logs/node2:/usr/share/opensearch/logs
+    restart: unless-stopped
+
+  opensearch-node3:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: opensearch-node3
+    networks:
+      - opensearch-net
+    environment:
+      - cluster.name=otus-cluster
+      - node.name=opensearch-node3
+      - node.roles=data,ingest
+      - node.attr.temp=warm
+      - discovery.seed_hosts=opensearch-node1,opensearch-node2,opensearch-node3
+      - cluster.initial_cluster_manager_nodes=opensearch-node1
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin
+      - plugins.security.disabled=false
+      - path.logs=/usr/share/opensearch/logs
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-node3-data:/usr/share/opensearch/data
+      - ./logs/node3:/usr/share/opensearch/logs
+    restart: unless-stopped
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.18.0
+    container_name: opensearch-dashboards
+    networks:
+      - opensearch-net
+    environment:
+      - OPENSEARCH_HOSTS=https://opensearch-node1:9200
+      - OPENSEARCH_USERNAME=admin
+      - OPENSEARCH_PASSWORD=admin
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=false
+    ports:
+      - "5601:5601"
+    volumes:
+      - ./dashboards/opensearch_dashboards.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml
+    restart: unless-stopped
+
+  logstash:
+    image: opensearchproject/logstash-oss-with-opensearch-output-plugin:8.9.0
+    container_name: logstash
+    networks:
+      - opensearch-net
+    user: root
+    volumes:
+      - ./logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+      - ./logs/node1:/var/log/opensearch/node1:ro
+      - ./logs/node2:/var/log/opensearch/node2:ro
+      - ./logs/node3:/var/log/opensearch/node3:ro
+    environment:
+      - OPENSEARCH_HOST=https://opensearch-node1:9200
+      - OPENSEARCH_USER=admin
+      - OPENSEARCH_PASS=admin
+    depends_on:
+      opensearch-node1:
+        condition: service_started
+    restart: unless-stopped

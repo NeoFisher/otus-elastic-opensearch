@@ -1,0 +1,43 @@
+filebeat.inputs:
+- type: log
+  enabled: true
+  paths:
+    - /var/log/opensearch/node1/*.log
+    - /var/log/opensearch/node2/*.log
+    - /var/log/opensearch/node3/*.log
+  fields:
+    cluster: otus-cluster
+  fields_under_root: true
+
+- type: log
+  enabled: true
+  paths:
+    - /var/log/opensearch/node1/*_server.json
+    - /var/log/opensearch/node2/*_server.json
+    - /var/log/opensearch/node3/*_server.json
+  fields:
+    cluster: otus-cluster
+  fields_under_root: true
+  json:
+    keys_under_root: true
+    overwrite_keys: true
+
+output.elasticsearch:
+  hosts: ["https://opensearch-node1:9200"]
+  username: "admin"
+  password: "admin"
+  index: "self-monitoring"
+  protocol: "https"
+  ssl.verification_mode: none
+  allow_older_versions: true
+
+path:
+  data: /usr/share/filebeat/data
+
+setup:
+  ilm.enabled: false
+  template.enabled: false
+
+monitoring:
+  enabled: false
+  elasticsearch: false

@@ -1,0 +1,53 @@
+filebeat.inputs:
+- type: log
+  enabled: true
+  paths:
+    - /var/log/nginx/access.log
+    - /var/log/nginx/error.log
+  fields:
+    service: nginx
+    application: woocommerce
+  fields_under_root: true
+
+- type: log
+  enabled: true
+  paths:
+    - /var/log/mysql/mysql-query.log
+    - /var/log/mysql/mysql-slow.log
+    - /var/log/mysql/mysql-error.log
+  fields:
+    service: mysql
+    application: woocommerce
+  fields_under_root: true
+  multiline:
+    pattern: '^\d{4}-\d{2}-\d{2}'
+    negate: true
+    match: after
+
+- type: log
+  enabled: true
+  paths:
+    - /var/log/php/*.log
+  fields:
+    service: php
+    application: woocommerce
+  fields_under_root: true
+
+- type: container
+  enabled: true
+  paths:
+    - /var/lib/docker/containers/*/*-json.log
+  fields:
+    service: docker
+    application: woocommerce
+  fields_under_root: true
+
+output.logstash:
+  hosts: ["192.168.2.5:5044"]
+
+setup:
+  ilm.enabled: false
+  template.enabled: false
+
+logging:
+  level: warning

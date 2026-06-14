@@ -1,0 +1,16 @@
+path:
+  data: /usr/share/opensearch/data
+  logs: /usr/share/opensearch/logs
+
+network:
+  host: 0.0.0.0
+
+bootstrap:
+  memory_lock: true
+
+plugins:
+  security:
+    disabled: false
+
+compatibility:
+  override_main_response_version: true

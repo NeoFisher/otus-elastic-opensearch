@@ -1,0 +1,11 @@
+server:
+  host: "0.0.0.0"
+  port: 5601
+
+opensearch:
+  hosts: ["https://opensearch-node1:9200"]
+  username: "admin"
+  password: "admin"
+
+opensearch.ssl:
+  verificationMode: none
